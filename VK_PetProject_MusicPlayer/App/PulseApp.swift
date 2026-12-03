@@ -11,10 +11,14 @@ import Combine
 @main
 struct PulseApp: App {
     private let libraryService = TrackLibraryServiceMock()
+    private let playerService: any PlayerServiceProtocol = PlayerServiceMock()
 
     var body: some Scene {
         WindowGroup {
-            TrackListView(viewModel: TrackListViewModel(libraryService: libraryService))
+            TrackListView(
+                viewModel: TrackListViewModel(libraryService: libraryService),
+                playerService: playerService
+            )
         }
     }
 }

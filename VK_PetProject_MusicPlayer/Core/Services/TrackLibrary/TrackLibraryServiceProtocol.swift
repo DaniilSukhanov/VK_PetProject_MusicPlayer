@@ -7,11 +7,9 @@
 
 import Foundation
 
-/// Протокол библиотеки треков. Возвращает список треков или ошибку.
 @MainActor
 protocol TrackLibraryServiceProtocol {
-    associatedtype ErrorType: Swift.Error
+    associatedtype ErrorType: Error
 
-    /// Запросить список всех треков.
-    func fetch() async -> Swift.Result<[Track], ErrorType>
+    func fetch() async -> Result<[Track], ErrorType>
 }

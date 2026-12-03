@@ -7,7 +7,6 @@
 
 import Foundation
 
-/// Мок-реализация TrackLibraryServiceProtocol для тестов и превью.
 @MainActor
 final class TrackLibraryServiceMock: TrackLibraryServiceProtocol {
     enum ServiceError: LocalizedError, Equatable {
@@ -24,16 +23,16 @@ final class TrackLibraryServiceMock: TrackLibraryServiceProtocol {
         }
     }
 
-    var result: Swift.Result<[Track], ServiceError>
+    var result: Result<[Track], ServiceError>
     var delay: Duration
     var fetchCallCount = 0
 
-    init(result: Swift.Result<[Track], ServiceError> = .success(Track.samples), delay: Duration = .seconds(1)) {
+    init(result: Result<[Track], ServiceError> = .success(Track.samples), delay: Duration = .seconds(1)) {
         self.result = result
         self.delay = delay
     }
 
-    func fetch() async -> Swift.Result<[Track], ServiceError> {
+    func fetch() async -> Result<[Track], ServiceError> {
         fetchCallCount += 1
         if delay != .zero {
             try? await Task.sleep(for: delay)

@@ -20,12 +20,13 @@ private enum Constants {
     static let spacing: CGFloat = 12
 }
 
-/// Экран списка треков.
 struct TrackListView<VM: TrackListViewModelProtocol>: View {
     @StateObject private var viewModel: VM
+    private let playerService: any PlayerServiceProtocol
 
-    init(viewModel: VM) {
+    init(viewModel: VM, playerService: any PlayerServiceProtocol) {
         _viewModel = StateObject(wrappedValue: viewModel)
+        self.playerService = playerService
     }
 
     var body: some View {
@@ -36,6 +37,18 @@ struct TrackListView<VM: TrackListViewModelProtocol>: View {
                 .task { await viewModel.loadTracks() }
         }
         .tint(AppColors.accent)
+        .sheet(item: selectedTrackBinding) { track in
+            PlayerView(viewModel: PlayerViewModel(track: track, playerService: playerService))
+        }
+    }
+
+    private var selectedTrackBinding: Binding<Track?> {
+        Binding(
+            get: { viewModel.selectedTrack },
+            set: { newValue in
+                if newValue == nil { viewModel.clearSelection() }
+            }
+        )
     }
 
     // MARK: - Состояния
@@ -120,13 +133,13 @@ struct TrackListView<VM: TrackListViewModelProtocol>: View {
 // MARK: - Превью
 
 #Preview("Список") {
-    TrackListView(viewModel: TrackListViewModelMock())
+    TrackListView(viewModel: TrackListViewModelMock(), playerService: PlayerServiceMock())
 }
 
 #Preview("Загрузка") {
-    TrackListView(viewModel: TrackListViewModelMock(state: .loading))
+    TrackListView(viewModel: TrackListViewModelMock(state: .loading), playerService: PlayerServiceMock())
 }
 
 #Preview("Пусто") {
-    TrackListView(viewModel: TrackListViewModelMock(state: .empty))
+    TrackListView(viewModel: TrackListViewModelMock(state: .empty), playerService: PlayerServiceMock())
 }
